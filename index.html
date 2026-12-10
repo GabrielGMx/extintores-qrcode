@@ -14,7 +14,7 @@
     }
     h1 {
       font-size: 36px;
-      margin-top: 20px; 
+      margin-top: 20px;
     }
     #reader {
       margin: auto;
@@ -81,7 +81,7 @@
   </style>
 </head>
 
-  <body>
+<body>
   <h1>QRCode - Extintores</h1>
   <button id="toggleCamera">📷 Trocar câmera</button>
   <div id="reader"></div>
@@ -121,22 +121,22 @@
   </div>
 
   <script>
-    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzxVK9-FTtbZFdb1GzJAARI1sivxAu41xKcLjUdnurR0p0rXfxyZviqOGt3k4DR7uauXg/exec";
+    const SCRIPT_URL = ""; // Cola aqui a URL /exec do Apps Script quando formos ligar
 
     function onScanSuccess(decodedText) {
       document.getElementById("result").innerText = "QR Lido: " + decodedText;
       document.getElementById("form").style.display = "block";
       document.getElementById("qrcodeValue").value = decodedText;
+      document.getElementById("localInfo").innerText = "";
 
-      // Consulta do local (GET simples)
+      if (!SCRIPT_URL) return;
+
       fetch(`${SCRIPT_URL}?qr=${encodeURIComponent(decodedText)}`)
         .then(r => r.json())
         .then(resp => {
-          if (resp.local) {
-            document.getElementById("localInfo").innerText = "Edificação: " + resp.local;
-          } else {
-            document.getElementById("localInfo").innerText = "Local não encontrado";
-          }
+          document.getElementById("localInfo").innerText = resp.local
+            ? "Edificação: " + resp.local
+            : "Local não encontrado";
         })
         .catch(err => console.error("Erro ao buscar LOCAL:", err));
     }
@@ -150,13 +150,13 @@
         if (label.includes("front")) cameras.front.push(d.id);
         else cameras.back.push(d.id);
       });
-      let startId = cameras.back.length ? cameras.back[0] : devices[0].id;
+      const startId = cameras.back.length ? cameras.back[0] : devices[0].id;
       html5QrCode.start(startId, { fps: 10, qrbox: 350 }, onScanSuccess);
 
       document.getElementById("toggleCamera").addEventListener("click", () => {
         html5QrCode.stop().then(() => {
           currentType = currentType === "back" ? "front" : "back";
-          let nextId = cameras[currentType][0] || devices[0].id;
+          const nextId = cameras[currentType][0] || devices[0].id;
           html5QrCode.start(nextId, { fps: 10, qrbox: 350 }, onScanSuccess);
         });
       });
@@ -175,12 +175,16 @@
         return;
       }
 
+      if (!SCRIPT_URL) {
+        alert("ℹ️ Integração ainda desligada (SCRIPT_URL vazia). Dados validados localmente.");
+        return;
+      }
+
       const formData = new URLSearchParams({ qr, tipo, status, brigadista, obs, dataHora });
 
       fetch(SCRIPT_URL, { method: "POST", body: formData })
         .then(r => r.json())
         .then(resp => {
-          console.log("Resposta:", resp);
           if (resp.resultado && resp.resultado.toLowerCase() === "sucesso") {
             alert("✅ Vistoria realizada com sucesso!");
             document.getElementById("form").style.display = "none";
