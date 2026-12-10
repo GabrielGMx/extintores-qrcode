@@ -121,7 +121,7 @@
   </div>
 
   <script>
-    const SCRIPT_URL = ""; // Cola aqui a URL /exec do Apps Script quando formos ligar
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyG8tU3lSNAuqhruzLQm46Dc5hfxrFsFgtR2PpcYy33HGwCsFPVnNSqi0AfsmAGzWeL/exec"; // Link da planilha para integração via AppScript
 
     function onScanSuccess(decodedText) {
       document.getElementById("result").innerText = "QR Lido: " + decodedText;
@@ -137,6 +137,10 @@
           document.getElementById("localInfo").innerText = resp.local
             ? "Edificação: " + resp.local
             : "Local não encontrado";
+          
+          if (resp.tipo) {
+            document.getElementById("tipo").value = resp.tipo;
+          }
         })
         .catch(err => console.error("Erro ao buscar LOCAL:", err));
     }
